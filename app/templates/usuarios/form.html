@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Usuário - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <h1>Novo Usuário</h1>
+    <p style="color:#64748b;margin-top:-5px;">Crie um acesso para uma clínica.</p>
+
+    <form method="POST" style="margin-top:24px;">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;">
+
+            <div class="form-group">
+                <label>Nome *</label>
+                <input type="text" name="nome" required>
+            </div>
+
+            <div class="form-group">
+                <label>E-mail *</label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Senha *</label>
+                <input type="text" name="senha" value="123456" required>
+            </div>
+
+            <div class="form-group">
+                <label>Tipo de Usuário</label>
+                <select name="tipo" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;">
+                    <option value="admin">Admin Clínica</option>
+                    <option value="medico">Médico</option>
+                    <option value="secretaria">Secretária</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Clínica *</label>
+                <select name="clinica_id" required style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;">
+                    <option value="">Selecione uma clínica</option>
+                    {% for clinica in clinicas %}
+                        <option value="{{ clinica.id }}">{{ clinica.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:10px;">
+            <button class="btn" type="submit">Salvar Usuário</button>
+            <a class="btn btn-danger" href="{{ url_for('usuarios.listar_usuarios') }}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

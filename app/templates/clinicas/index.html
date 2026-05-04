@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Clínicas - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;">
+        <div>
+            <h1 style="margin-bottom:5px;">Clínicas</h1>
+            <p style="margin:0;color:#64748b;">Gerencie as clínicas cadastradas no GestClinic.</p>
+        </div>
+
+        {% if current_user.tipo == "master" %}
+            <a class="btn" href="{{ url_for('clinicas.nova_clinica') }}">+ Nova Clínica</a>
+        {% endif %}
+    </div>
+
+    {% if clinicas %}
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#f8fafc;text-align:left;">
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Clínica</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Responsável</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Telefone</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Plano</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for clinica in clinicas %}
+                    <tr>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <strong>{{ clinica.nome }}</strong><br>
+                            <small style="color:#64748b;">{{ clinica.cidade or "" }} {{ clinica.estado or "" }}</small>
+                        </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">{{ clinica.nome_responsavel or "-" }}</td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">{{ clinica.telefone or "-" }}</td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <span style="background:#ecfeff;color:#155e75;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
+                                {{ clinica.plano|capitalize }}
+                            </span>
+                        </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <span style="background:#dcfce7;color:#166534;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
+                                {{ clinica.status|capitalize }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;">
+            <h2>Nenhuma clínica cadastrada ainda</h2>
+            <p style="color:#64748b;">Cadastre a primeira clínica para iniciar o SaaS.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

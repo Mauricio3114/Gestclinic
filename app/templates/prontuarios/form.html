@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Prontuário - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <h1>Novo Prontuário</h1>
+    <p style="color:#64748b;margin-top:-5px;">Registre as informações clínicas do atendimento.</p>
+
+    <form method="POST" style="margin-top:24px;">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;">
+
+            <div class="form-group">
+                <label>Paciente *</label>
+                <select name="paciente_id" required style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                    <option value="">Selecione o paciente</option>
+                    {% for paciente in pacientes %}
+                        <option value="{{ paciente.id }}">{{ paciente.nome }} - {{ paciente.telefone or "" }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Médico</label>
+                <select name="medico_id" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                    <option value="">Selecione o médico</option>
+                    {% for medico in medicos %}
+                        <option value="{{ medico.id }}">{{ medico.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Queixa Principal</label>
+                <textarea name="queixa_principal" rows="3" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Histórico da Doença Atual</label>
+                <textarea name="historico_doenca" rows="4" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Diagnóstico</label>
+                <textarea name="diagnostico" rows="3" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Conduta / Orientações</label>
+                <textarea name="conduta" rows="4" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Observações</label>
+                <textarea name="observacoes" rows="3" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+            </div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:10px;">
+            <button class="btn" type="submit">Salvar Prontuário</button>
+            <a class="btn btn-danger" href="{{ url_for('prontuarios.listar_prontuarios') }}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

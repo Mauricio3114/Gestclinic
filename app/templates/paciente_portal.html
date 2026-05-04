@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sua Consulta - GestClinic</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body style="margin:0;font-family:Arial;background:#f3f7fb;color:#0f172a;">
+
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
+
+    <div style="width:100%;max-width:560px;background:white;border-radius:24px;padding:28px;box-shadow:0 20px 50px rgba(15,23,42,.12);">
+
+        <h1 style="margin-top:0;color:#0f766e;">GestClinic</h1>
+        <h2 style="margin-bottom:5px;">Sua consulta está agendada</h2>
+        <p style="color:#64748b;margin-top:0;">Confira abaixo os dados do atendimento.</p>
+
+        <div style="background:#f8fafc;border-radius:16px;padding:18px;margin-top:20px;">
+            <p><strong>Paciente:</strong> {{ paciente.nome if paciente else "-" }}</p>
+            <p><strong>Médico:</strong> {{ medico.nome if medico else "-" }}</p>
+            <p><strong>Data:</strong> {{ consulta.data_hora.strftime("%d/%m/%Y") }}</p>
+            <p><strong>Hora:</strong> {{ consulta.data_hora.strftime("%H:%M") }}</p>
+            <p><strong>Tipo:</strong> {{ "Online / Teleconsulta" if consulta.tipo == "online" else "Presencial" }}</p>
+            <p><strong>Status:</strong> {{ consulta.status|capitalize }}</p>
+        </div>
+
+        {% if consulta.tipo == "online" and consulta.link_video %}
+            <a href="{{ consulta.link_video }}" target="_blank"
+               style="display:block;margin-top:20px;padding:15px;background:#2563eb;color:white;text-align:center;border-radius:14px;text-decoration:none;font-weight:bold;">
+                🎥 Entrar na consulta online
+            </a>
+        {% else %}
+            <div style="margin-top:20px;padding:15px;background:#ecfdf5;color:#166534;border-radius:14px;text-align:center;font-weight:bold;">
+                Consulta presencial confirmada.
+            </div>
+        {% endif %}
+
+        <p style="margin-top:20px;color:#64748b;font-size:13px;text-align:center;">
+            Em caso de dúvidas, entre em contato com a clínica.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

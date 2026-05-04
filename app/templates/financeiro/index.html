@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Financeiro - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+            <h1>Financeiro</h1>
+            <p style="color:#64748b;">Controle de receitas, despesas e pagamentos da clínica.</p>
+        </div>
+
+        <a class="btn" href="{{ url_for('financeiro.novo_lancamento') }}">
+            + Novo Lançamento
+        </a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;">
+        <div style="background:#dcfce7;border-radius:16px;padding:18px;">
+            <strong style="color:#166534;">Receitas</strong>
+            <h2 style="margin:8px 0 0;">R$ {{ "%.2f"|format(total_receitas) }}</h2>
+        </div>
+
+        <div style="background:#fee2e2;border-radius:16px;padding:18px;">
+            <strong style="color:#991b1b;">Despesas</strong>
+            <h2 style="margin:8px 0 0;">R$ {{ "%.2f"|format(total_despesas) }}</h2>
+        </div>
+
+        <div style="background:#ecfeff;border-radius:16px;padding:18px;">
+            <strong style="color:#155e75;">Saldo</strong>
+            <h2 style="margin:8px 0 0;">R$ {{ "%.2f"|format(saldo) }}</h2>
+        </div>
+
+        <div style="background:#fef3c7;border-radius:16px;padding:18px;">
+            <strong style="color:#92400e;">Pendentes</strong>
+            <h2 style="margin:8px 0 0;">R$ {{ "%.2f"|format(pendentes) }}</h2>
+        </div>
+    </div>
+
+    {% if lancamentos %}
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f8fafc;text-align:left;">
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Data</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Descrição</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Paciente</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Tipo</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Valor</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Status</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Pagamento</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for l in lancamentos %}
+                {% set paciente = pacientes.get(l.paciente_id) %}
+                <tr>
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ l.data_lancamento.strftime("%d/%m/%Y") }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <strong>{{ l.descricao }}</strong>
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ paciente.nome if paciente else "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if l.tipo == "receita" %}
+                            <span style="background:#dcfce7;color:#166534;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Receita</span>
+                        {% else %}
+                            <span style="background:#fee2e2;color:#991b1b;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Despesa</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        R$ {{ "%.2f"|format(l.valor) }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if l.status == "pago" %}
+                            <span style="background:#dcfce7;color:#166534;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Pago</span>
+                        {% else %}
+                            <span style="background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Pendente</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ l.forma_pagamento or "-" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;">
+            <h2>Nenhum lançamento financeiro</h2>
+            <p style="color:#64748b;">Cadastre receitas de consultas ou despesas da clínica.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-card">
+
+<h1>Receitas</h1>
+
+<a class="btn" href="{{ url_for('prescricoes.nova_prescricao') }}">+ Nova Receita</a>
+
+<table style="width:100%;margin-top:20px;">
+<tr>
+<th>Paciente</th>
+<th>Médico</th>
+<th>Ação</th>
+</tr>
+
+{% for p in prescricoes %}
+<tr>
+<td>{{ pacientes.get(p.paciente_id).nome }}</td>
+<td>{{ medicos.get(p.medico_id).nome if p.medico_id else "-" }}</td>
+<td>
+<a class="btn" href="{{ url_for('prescricoes.gerar_pdf', prescricao_id=p.id) }}">
+📄 PDF
+</a>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Agenda - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;">
+        <div>
+            <h1 style="margin-bottom:5px;">Agenda Médica</h1>
+            <p style="margin:0;color:#64748b;">Consultas presenciais e online.</p>
+        </div>
+
+        <a class="btn" href="{{ url_for('consultas.nova_consulta') }}">+ Nova Consulta</a>
+    </div>
+
+    {% if consultas %}
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f8fafc;text-align:left;">
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Data/Hora</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Paciente</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Médico</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Tipo</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Status</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for consulta in consultas %}
+                <tr>
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <strong>{{ consulta.data_hora.strftime("%d/%m/%Y") }}</strong><br>
+                        <small>{{ consulta.data_hora.strftime("%H:%M") }}</small>
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% set paciente = pacientes.get(consulta.paciente_id) %}
+                        {{ paciente.nome if paciente else "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% set medico = medicos.get(consulta.medico_id) %}
+                        {{ medico.nome if medico else "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if consulta.tipo == "online" %}
+                            <span style="background:#dbeafe;color:#1d4ed8;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Online</span>
+                        {% else %}
+                            <span style="background:#f1f5f9;color:#334155;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Presencial</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if consulta.status == "cancelada" %}
+                            <span style="background:#fee2e2;color:#991b1b;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
+                                Cancelada
+                            </span>
+                        {% elif consulta.status == "realizada" %}
+                            <span style="background:#e0f2fe;color:#075985;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
+                                Realizada
+                            </span>
+                        {% elif consulta.status == "confirmada" %}
+                            <span style="background:#dcfce7;color:#166534;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
+                                Confirmada
+                            </span>
+                        {% else %}
+                            <span style="background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
+                                Marcada
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+
+                            {% if consulta.tipo == "online" and consulta.link_video %}
+                                <a class="btn" href="{{ consulta.link_video }}" target="_blank" style="background:#2563eb;padding:8px 10px;font-size:12px;">
+                                    🎥 Entrar
+                                </a>
+                            {% endif %}
+
+                            <a class="btn" href="{{ url_for('paciente_portal.ver_consulta', token=consulta.token) }}" target="_blank" style="background:#7c3aed;padding:8px 10px;font-size:12px;">
+                                🔗 Link Paciente
+                            </a>
+
+                            {% if links_whatsapp.get(consulta.id) %}
+                                <a class="btn" href="{{ links_whatsapp.get(consulta.id) }}" target="_blank" style="background:#16a34a;padding:8px 10px;font-size:12px;">
+                                    💬 WhatsApp
+                                </a>
+                            {% endif %}
+
+                            <a class="btn" href="#" style="background:#2563eb;padding:8px 10px;font-size:12px;">
+                                Editar
+                            </a>
+
+                            <a class="btn" href="#" onclick="return confirm('Deseja excluir esta consulta?')" style="background:#dc2626;padding:8px 10px;font-size:12px;">
+                                Excluir
+                            </a>
+
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;">
+            <h2>Nenhuma consulta agendada</h2>
+            <p style="color:#64748b;">Cadastre a primeira consulta da clínica.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

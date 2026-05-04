@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Nova Clínica - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <h1>Nova Clínica</h1>
+    <p style="color:#64748b;margin-top:-5px;">Cadastre uma nova clínica cliente do GestClinic.</p>
+
+    <form method="POST" style="margin-top:24px;">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;">
+            <div class="form-group">
+                <label>Nome da Clínica *</label>
+                <input type="text" name="nome" placeholder="Ex: Clínica Vida Saúde" required>
+            </div>
+
+            <div class="form-group">
+                <label>Responsável</label>
+                <input type="text" name="nome_responsavel" placeholder="Nome do responsável">
+            </div>
+
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" name="email" placeholder="contato@clinica.com">
+            </div>
+
+            <div class="form-group">
+                <label>Telefone / WhatsApp</label>
+                <input type="text" name="telefone" placeholder="(85) 99999-9999">
+            </div>
+
+            <div class="form-group">
+                <label>Cidade</label>
+                <input type="text" name="cidade" placeholder="Horizonte">
+            </div>
+
+            <div class="form-group">
+                <label>Estado</label>
+                <input type="text" name="estado" maxlength="2" placeholder="CE">
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Endereço</label>
+                <input type="text" name="endereco" placeholder="Rua, número, bairro">
+            </div>
+
+            <div class="form-group">
+                <label>Plano</label>
+                <select name="plano" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                    <option value="basico">Básico</option>
+                    <option value="pro">Pro</option>
+                    <option value="premium">Premium</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Cor principal</label>
+                <input type="color" name="cor_principal" value="#0f766e" style="height:48px;padding:5px;">
+            </div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:10px;">
+            <button class="btn" type="submit">Salvar Clínica</button>
+            <a class="btn btn-danger" href="{{ url_for('clinicas.listar_clinicas') }}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

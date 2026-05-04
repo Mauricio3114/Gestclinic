@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Prontuários - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+            <h1>Prontuários</h1>
+            <p style="color:#64748b;">Histórico clínico dos pacientes.</p>
+        </div>
+
+        <a class="btn" href="{{ url_for('prontuarios.novo_prontuario') }}">
+            + Novo Prontuário
+        </a>
+    </div>
+
+    {% if prontuarios %}
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f8fafc;text-align:left;">
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Data</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Paciente</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Médico</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Diagnóstico</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for prontuario in prontuarios %}
+                {% set paciente = pacientes.get(prontuario.paciente_id) %}
+                {% set medico = medicos.get(prontuario.medico_id) %}
+
+                <tr>
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <strong>{{ prontuario.criado_em.strftime("%d/%m/%Y") }}</strong><br>
+                        <small>{{ prontuario.criado_em.strftime("%H:%M") }}</small>
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ paciente.nome if paciente else "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ medico.nome if medico else "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ prontuario.diagnostico[:80] if prontuario.diagnostico else "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <a class="btn" href="{{ url_for('prontuarios.visualizar_prontuario', prontuario_id=prontuario.id) }}">
+                            Ver
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;">
+            <h2>Nenhum prontuário cadastrado</h2>
+            <p style="color:#64748b;">Crie o primeiro prontuário do paciente.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

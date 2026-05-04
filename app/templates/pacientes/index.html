@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Pacientes - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+            <h1>Pacientes</h1>
+            <p style="color:#64748b;">Cadastro, importação e histórico de pacientes.</p>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <a class="btn" href="{{ url_for('pacientes.importar_pacientes') }}" style="background:#2563eb;">
+                Importar Pacientes
+            </a>
+
+            <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}">
+                + Novo Paciente
+            </a>
+        </div>
+    </div>
+
+    {% if pacientes %}
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f8fafc;text-align:left;">
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Nome</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Telefone</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">CPF</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">E-mail</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for p in pacientes %}
+                <tr>
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <strong>{{ p.nome }}</strong>
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ p.telefone or "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ p.cpf or "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ p.email or "-" }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <span style="color:#64748b;">Editar / Excluir em breve</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="text-align:center;padding:30px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;">
+            <h2>Nenhum paciente cadastrado</h2>
+            <p style="color:#64748b;">Cadastre manualmente ou importe uma lista Excel/CSV.</p>
+
+            <div style="display:flex;gap:10px;justify-content:center;">
+                <a class="btn" href="{{ url_for('pacientes.importar_pacientes') }}" style="background:#2563eb;">
+                    Importar Pacientes
+                </a>
+
+                <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}">
+                    + Novo Paciente
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

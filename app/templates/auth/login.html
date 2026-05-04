@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Login - GestClinic{% endblock %}
+
+{% block auth_content %}
+<div class="auth-shell">
+    <div class="login-card">
+        <h1>GestClinic</h1>
+        <p>Gestão Inteligente de Clínicas</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" name="email" placeholder="Digite seu e-mail" required>
+            </div>
+
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" name="senha" placeholder="Digite sua senha" required>
+            </div>
+
+            <button class="login-btn" type="submit">Entrar no sistema</button>
+        </form>
+
+        <div class="login-note">
+            Plataforma SaaS para clínicas, médicos e teleconsultas.
+        </div>
+    </div>
+</div>
+{% endblock %}

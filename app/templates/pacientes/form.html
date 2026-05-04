@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Paciente{% endblock %}
+
+{% block content %}
+<div class="page-card">
+
+    <h1>Novo Paciente</h1>
+
+    <form method="POST" style="margin-top:20px;">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+
+            <div>
+                <label>Nome *</label>
+                <input type="text" name="nome" required>
+            </div>
+
+            <div>
+                <label>Telefone *</label>
+                <input type="text" name="telefone" required>
+            </div>
+
+            <div>
+                <label>CPF</label>
+                <input type="text" name="cpf">
+            </div>
+
+        </div>
+
+        <div style="margin-top:20px;">
+            <button class="btn">Salvar Paciente</button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

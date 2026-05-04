@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Importar Pacientes - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+
+    <h1>Importar Pacientes</h1>
+    <p style="color:#64748b;margin-top:-5px;">
+        Envie uma planilha Excel (.xlsx) ou CSV com os dados dos pacientes.
+    </p>
+
+    <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:18px;padding:18px;margin:20px 0;">
+        <strong>Colunas aceitas:</strong>
+        <p style="margin-bottom:0;color:#64748b;">
+            nome, telefone, cpf, email, endereco, cidade, estado
+        </p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" style="margin-top:24px;">
+
+        {% if current_user.tipo == "master" %}
+        <div class="form-group">
+            <label>Clínica *</label>
+            <select name="clinica_id" required>
+                <option value="">Selecione uma clínica</option>
+                {% for clinica in clinicas %}
+                    <option value="{{ clinica.id }}">{{ clinica.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label>Arquivo *</label>
+            <input type="file" name="arquivo" accept=".xlsx,.csv" required>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:10px;">
+            <button class="btn" type="submit">Importar Agora</button>
+            <a class="btn btn-danger" href="{{ url_for('pacientes.listar_pacientes') }}">Cancelar</a>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

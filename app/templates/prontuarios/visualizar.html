@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Visualizar Prontuário - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+            <h1>Prontuário do Paciente</h1>
+            <p style="color:#64748b;">
+                Atendimento registrado em {{ prontuario.criado_em.strftime("%d/%m/%Y às %H:%M") }}
+            </p>
+        </div>
+
+        <a class="btn" href="{{ url_for('prontuarios.listar_prontuarios') }}">Voltar</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;">
+        <div style="background:#f8fafc;border-radius:16px;padding:18px;">
+            <strong>Paciente</strong>
+            <p style="margin:8px 0 0;">{{ paciente.nome if paciente else "-" }}</p>
+        </div>
+
+        <div style="background:#f8fafc;border-radius:16px;padding:18px;">
+            <strong>Médico</strong>
+            <p style="margin:8px 0 0;">{{ medico.nome if medico else "-" }}</p>
+        </div>
+    </div>
+
+    <div style="display:grid;gap:18px;">
+
+        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+            <h3 style="margin-top:0;">Queixa Principal</h3>
+            <p>{{ prontuario.queixa_principal or "-" }}</p>
+        </div>
+
+        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+            <h3 style="margin-top:0;">Histórico da Doença Atual</h3>
+            <p>{{ prontuario.historico_doenca or "-" }}</p>
+        </div>
+
+        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+            <h3 style="margin-top:0;">Diagnóstico</h3>
+            <p>{{ prontuario.diagnostico or "-" }}</p>
+        </div>
+
+        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+            <h3 style="margin-top:0;">Conduta / Orientações</h3>
+            <p>{{ prontuario.conduta or "-" }}</p>
+        </div>
+
+        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+            <h3 style="margin-top:0;">Observações</h3>
+            <p>{{ prontuario.observacoes or "-" }}</p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

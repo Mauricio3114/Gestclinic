@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Agendar Consulta</title>
+</head>
+<body style="font-family:Arial;background:#f3f7fb;padding:30px;">
+
+<div style="max-width:500px;margin:auto;background:white;padding:25px;border-radius:20px;">
+
+    <h2>{{ clinica.nome }}</h2>
+    <p>Agende sua consulta online ou presencial</p>
+
+    <form method="POST">
+
+        <label>Nome</label>
+        <input type="text" name="nome" required style="width:100%;margin-bottom:10px;">
+
+        <label>Telefone</label>
+        <input type="text" name="telefone" required style="width:100%;margin-bottom:10px;">
+
+        <label>Médico</label>
+        <select name="medico_id" required style="width:100%;margin-bottom:10px;">
+            {% for m in medicos %}
+                <option value="{{ m.id }}">{{ m.nome }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Data e Hora</label>
+        <input type="datetime-local" name="data_hora" required style="width:100%;margin-bottom:10px;">
+
+        <label>Tipo</label>
+        <select name="tipo" style="width:100%;margin-bottom:10px;">
+            <option value="presencial">Presencial</option>
+            <option value="online">Online</option>
+        </select>
+
+        <button style="width:100%;padding:12px;background:#0f766e;color:white;border:none;">
+            Agendar
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-card">
+
+    <h1>Nova Receita</h1>
+
+    <form method="POST" style="margin-top:20px;">
+
+        <label>Paciente</label>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:15px;">
+            <select name="paciente_id" required style="flex:1;padding:10px;border-radius:8px;border:1px solid #ccc;">
+                <option value="">Selecione o paciente</option>
+                {% for p in pacientes %}
+                    <option value="{{ p.id }}">{{ p.nome }}</option>
+                {% endfor %}
+            </select>
+
+            <a href="{{ url_for('pacientes.novo_paciente') }}" class="btn">
+                + Novo Paciente
+            </a>
+        </div>
+
+        <label>Médico</label>
+        <select name="medico_id" style="width:100%;margin-bottom:15px;padding:10px;border-radius:8px;border:1px solid #ccc;">
+            <option value="">Selecione</option>
+            {% for m in medicos %}
+                <option value="{{ m.id }}">{{ m.nome }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Medicamentos</label>
+        <textarea name="medicamentos" rows="5"
+            required
+            style="width:100%;margin-bottom:15px;padding:10px;border-radius:8px;border:1px solid #ccc;"
+            placeholder="Ex: Dipirona 500mg - 1 comprimido a cada 6h"></textarea>
+
+        <label>Orientações</label>
+        <textarea name="orientacoes" rows="4"
+            style="width:100%;margin-bottom:20px;padding:10px;border-radius:8px;border:1px solid #ccc;"
+            placeholder="Ex: Tomar após alimentação"></textarea>
+
+        <button class="btn" type="submit">Salvar Receita</button>
+
+    </form>
+
+</div>
+{% endblock %}

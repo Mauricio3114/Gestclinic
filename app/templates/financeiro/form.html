@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Lançamento - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+
+    <h1>Novo Lançamento Financeiro</h1>
+    <p style="color:#64748b;margin-top:-5px;">Registre receitas de consultas ou despesas da clínica.</p>
+
+    <form method="POST" style="margin-top:24px;">
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;">
+
+            {% if current_user.tipo == "master" %}
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Clínica *</label>
+                <select name="clinica_id" required style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;">
+                    <option value="">Selecione uma clínica</option>
+                    {% for clinica in clinicas %}
+                        <option value="{{ clinica.id }}">{{ clinica.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Descrição *</label>
+                <input type="text" name="descricao" placeholder="Ex: Consulta particular / Aluguel / Internet" required>
+            </div>
+
+            <div class="form-group">
+                <label>Tipo</label>
+                <select name="tipo" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;">
+                    <option value="receita">Receita</option>
+                    <option value="despesa">Despesa</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Valor *</label>
+                <input type="text" name="valor" placeholder="150.00" required>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;">
+                    <option value="pendente">Pendente</option>
+                    <option value="pago">Pago</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Forma de Pagamento</label>
+                <select name="forma_pagamento" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;">
+                    <option value="">Selecione</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Convênio">Convênio</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Paciente</label>
+                <select name="paciente_id" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;">
+                    <option value="">Sem paciente vinculado</option>
+                    {% for paciente in pacientes %}
+                        <option value="{{ paciente.id }}">{{ paciente.nome }} - {{ paciente.telefone or "" }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Data</label>
+                <input type="date" name="data_lancamento">
+            </div>
+
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:10px;">
+            <button class="btn" type="submit">Salvar Lançamento</button>
+            <a class="btn btn-danger" href="{{ url_for('financeiro.listar_financeiro') }}">Cancelar</a>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

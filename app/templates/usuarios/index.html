@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Usuários - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;">
+        <div>
+            <h1 style="margin-bottom:5px;">Usuários</h1>
+            <p style="margin:0;color:#64748b;">Gerencie médicos, secretárias e administradores da clínica.</p>
+        </div>
+
+        {% if current_user.tipo in ["master", "admin"] %}
+            <a class="btn" href="{{ url_for('usuarios.novo_usuario') }}">+ Novo Usuário</a>
+        {% endif %}
+    </div>
+
+    {% if usuarios %}
+        <table style="width:100%;border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f8fafc;text-align:left;">
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Nome</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">E-mail</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Perfil</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Clínica</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Status</th>
+                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr>
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        <strong>{{ usuario.nome }}</strong>
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {{ usuario.email }}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if usuario.tipo == "admin" %}
+                            Admin Clínica
+                        {% elif usuario.tipo == "medico" %}
+                            Médico
+                        {% elif usuario.tipo == "secretaria" %}
+                            Secretária
+                        {% elif usuario.tipo == "master" %}
+                            Master
+                        {% else %}
+                            {{ usuario.tipo|capitalize }}
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if usuario.clinica_id %}
+                            Clínica ID {{ usuario.clinica_id }}
+                        {% else %}
+                            Master
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if usuario.ativo %}
+                            <span style="background:#dcfce7;color:#166534;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Ativo</span>
+                        {% else %}
+                            <span style="background:#fee2e2;color:#991b1b;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Inativo</span>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                        {% if usuario.tipo != "master" %}
+                            <a class="btn" href="{{ url_for('usuarios.editar_usuario', id=usuario.id) }}"
+                                style="padding:7px 10px;font-size:12px;background:#2563eb;">
+                                    Editar
+                            </a>
+
+                            <a class="btn"
+                                href="{{ url_for('usuarios.excluir_usuario', id=usuario.id) }}"
+                                onclick="return confirm('Deseja excluir este usuário?')"
+                                style="padding:7px 10px;font-size:12px;background:#dc2626;margin-left:6px;">
+                                    Excluir
+                            </a>
+                        {% else %}
+                            <span style="color:#94a3b8;">Protegido</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;">
+            <h2>Nenhum usuário cadastrado</h2>
+            <p style="color:#64748b;">Cadastre médicos, secretárias ou administradores da clínica.</p>
+
+            {% if current_user.tipo in ["master", "admin"] %}
+                <a class="btn" href="{{ url_for('usuarios.novo_usuario') }}">+ Criar Primeiro Usuário</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

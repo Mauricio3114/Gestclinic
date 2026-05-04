@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Nova Consulta - GestClinic{% endblock %}
+
+{% block content %}
+<div class="page-card">
+    <h1>Nova Consulta</h1>
+    <p style="color:#64748b;margin-top:-5px;">Agende consulta presencial ou online.</p>
+
+    <form method="POST" style="margin-top:24px;">
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;">
+
+            {% if current_user.tipo == "master" %}
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Clínica *</label>
+                <select name="clinica_id" required style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                    <option value="">Selecione uma clínica</option>
+                    {% for clinica in clinicas %}
+                        <option value="{{ clinica.id }}">{{ clinica.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                <label>Paciente *</label>
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <select name="paciente_id" required style="flex:1;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                        <option value="">Selecione um paciente cadastrado</option>
+                        {% for paciente in pacientes %}
+                            <option value="{{ paciente.id }}">
+                                {{ paciente.nome }}{% if paciente.telefone %} - {{ paciente.telefone }}{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}">
+                        + Paciente
+                    </a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Médico</label>
+                <select name="medico_id" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                    <option value="">Selecione</option>
+                    {% for medico in medicos %}
+                        <option value="{{ medico.id }}">{{ medico.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Data e Hora *</label>
+                <input type="datetime-local" name="data_hora" required>
+            </div>
+
+            <div class="form-group">
+                <label>Tipo de Consulta</label>
+                <select name="tipo" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                    <option value="presencial">Presencial</option>
+                    <option value="online">Online / Teleconsulta</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
+                    <option value="marcada">Marcada</option>
+                    <option value="confirmada">Confirmada</option>
+                    <option value="realizada">Realizada</option>
+                    <option value="cancelada">Cancelada</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:10px;">
+            <button class="btn" type="submit">Salvar Consulta</button>
+            <a class="btn btn-danger" href="{{ url_for('consultas.listar_consultas') }}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

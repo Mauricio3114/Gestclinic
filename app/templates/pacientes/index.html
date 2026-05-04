@@ -5,10 +5,10 @@
 {% block content %}
 <div class="page-card">
 
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
         <div>
-            <h1>Pacientes</h1>
-            <p style="color:#64748b;">Cadastro, importação e histórico de pacientes.</p>
+            <h1 style="margin-bottom:5px;">Pacientes</h1>
+            <p style="color:#64748b;margin:0;">Cadastro, importação e organização da base de pacientes.</p>
         </div>
 
         <div style="display:flex;gap:10px;">
@@ -22,46 +22,88 @@
         </div>
     </div>
 
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+        <div style="background:#ecfeff;border-radius:18px;padding:18px;">
+            <strong style="color:#155e75;">Total de Pacientes</strong>
+            <h2 style="margin:8px 0 0;font-size:30px;">{{ total_pacientes }}</h2>
+        </div>
+
+        <div style="background:#f0fdf4;border-radius:18px;padding:18px;">
+            <strong style="color:#166534;">Com Telefone</strong>
+            <h2 style="margin:8px 0 0;font-size:30px;">{{ com_telefone }}</h2>
+        </div>
+
+        <div style="background:#fef3c7;border-radius:18px;padding:18px;">
+            <strong style="color:#92400e;">Com E-mail</strong>
+            <h2 style="margin:8px 0 0;font-size:30px;">{{ com_email }}</h2>
+        </div>
+    </div>
+
     {% if pacientes %}
-        <table style="width:100%;border-collapse:collapse;">
-            <thead>
-                <tr style="background:#f8fafc;text-align:left;">
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Nome</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Telefone</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">CPF</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">E-mail</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ações</th>
-                </tr>
-            </thead>
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#f8fafc;text-align:left;">
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Paciente</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Contato</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">CPF</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Convênio</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Nascimento</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ações</th>
+                    </tr>
+                </thead>
 
-            <tbody>
-                {% for p in pacientes %}
-                <tr>
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        <strong>{{ p.nome }}</strong>
-                    </td>
+                <tbody>
+                    {% for p in pacientes %}
+                    <tr>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <strong>{{ p.nome }}</strong><br>
+                            <small style="color:#64748b;">{{ p.endereco or "Endereço não informado" }}</small>
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        {{ p.telefone or "-" }}
-                    </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <strong>{{ p.telefone or "-" }}</strong><br>
+                            <small style="color:#64748b;">{{ p.email or "-" }}</small>
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        {{ p.cpf or "-" }}
-                    </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            {{ p.cpf or "-" }}
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        {{ p.email or "-" }}
-                    </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <span style="background:#f0fdfa;color:#0f766e;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
+                                {{ p.convenio or "Particular" }}
+                            </span>
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        <span style="color:#64748b;">Editar / Excluir em breve</span>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            {% if p.data_nascimento %}
+                                {{ p.data_nascimento.strftime("%d/%m/%Y") }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <a class="btn" href="{{ url_for('pacientes.editar_paciente', paciente_id=p.id) }}" style="background:#2563eb;padding:8px 10px;font-size:12px;">
+                                    Editar
+                                </a>
+
+                                <a class="btn" href="{{ url_for('pacientes.excluir_paciente', paciente_id=p.id) }}"
+                                   onclick="return confirm('Deseja excluir este paciente?')"
+                                   style="background:#dc2626;padding:8px 10px;font-size:12px;">
+                                    Excluir
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
-        <div style="text-align:center;padding:30px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;">
+        <div style="text-align:center;padding:36px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;">
             <h2>Nenhum paciente cadastrado</h2>
             <p style="color:#64748b;">Cadastre manualmente ou importe uma lista Excel/CSV.</p>
 

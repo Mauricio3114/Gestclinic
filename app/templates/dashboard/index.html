@@ -11,12 +11,15 @@
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
         <div>
             <h1 style="margin-bottom:5px;">Dashboard</h1>
-            <p style="color:#64748b;margin:0;">Visão geral da clínica em tempo real.</p>
-        </div>
+            <p style="color:#64748b;margin:0;">Central inteligente da clínica em tempo real.</p>
 
-        <div style="display:flex;gap:10px;">
-            <a class="btn" href="{{ url_for('consultas.nova_consulta') }}">+ Consulta</a>
-            <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}" style="background:#2563eb;">+ Paciente</a>
+            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+                <a class="btn" href="{{ url_for('consultas.nova_consulta') }}">+ Consulta</a>
+                <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}" style="background:#2563eb;">+ Paciente</a>
+                <a class="btn" href="{{ url_for('prontuarios.novo_prontuario') }}" style="background:#7c3aed;">+ Prontuário</a>
+                <a class="btn" href="{{ url_for('prescricoes.nova_prescricao') }}" style="background:#16a34a;">+ Receita</a>
+                <a class="btn" href="{{ url_for('financeiro.listar_financeiro') }}" style="background:#0ea5e9;">Financeiro</a>
+            </div>
         </div>
     </div>
 
@@ -24,22 +27,26 @@
 
         <div style="background:#ecfeff;border-radius:18px;padding:20px;">
             <strong style="color:#155e75;">Pacientes</strong>
-            <h1 style="margin:10px 0 0;font-size:34px;">{{ total_pacientes }}</h1>
+            <h1 style="margin:10px 0 0;font-size:36px;font-weight:900;">{{ total_pacientes }}</h1>
+            <small style="color:#64748b;">+ {{ pacientes_mes }} neste mês</small>
         </div>
 
         <div style="background:#f0fdf4;border-radius:18px;padding:20px;">
             <strong style="color:#166534;">Consultas</strong>
-            <h1 style="margin:10px 0 0;font-size:34px;">{{ total_consultas }}</h1>
+            <h1 style="margin:10px 0 0;font-size:36px;font-weight:900;">{{ total_consultas }}</h1>
+            <small style="color:#64748b;">{{ consultas_hoje }} hoje</small>
         </div>
 
         <div style="background:#fef3c7;border-radius:18px;padding:20px;">
-            <strong style="color:#92400e;">Consultas Hoje</strong>
-            <h1 style="margin:10px 0 0;font-size:34px;">{{ consultas_hoje }}</h1>
+            <strong style="color:#92400e;">Prontuários</strong>
+            <h1 style="margin:10px 0 0;font-size:36px;font-weight:900;">{{ total_prontuarios }}</h1>
+            <small style="color:#64748b;">{{ prontuarios_mes }} neste mês</small>
         </div>
 
         <div style="background:#ede9fe;border-radius:18px;padding:20px;">
-            <strong style="color:#5b21b6;">Médicos</strong>
-            <h1 style="margin:10px 0 0;font-size:34px;">{{ total_medicos }}</h1>
+            <strong style="color:#5b21b6;">Receitas Emitidas</strong>
+            <h1 style="margin:10px 0 0;font-size:36px;font-weight:900;">{{ total_receitas_emitidas }}</h1>
+            <small style="color:#64748b;">PDF médico</small>
         </div>
 
     </div>
@@ -47,23 +54,24 @@
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px;">
 
         <div style="background:#fff7ed;border-radius:18px;padding:20px;">
-            <strong style="color:#9a3412;">Amanhã</strong>
-            <h1 style="margin:10px 0 0;font-size:30px;">{{ consultas_amanha }}</h1>
+            <strong style="color:#9a3412;">Consultas Amanhã</strong>
+            <h1 style="margin:10px 0 0;font-size:32px;font-weight:900;">{{ consultas_amanha }}</h1>
         </div>
 
         <div style="background:#eff6ff;border-radius:18px;padding:20px;">
             <strong style="color:#1d4ed8;">Online</strong>
-            <h1 style="margin:10px 0 0;font-size:30px;">{{ consultas_online }}</h1>
+            <h1 style="margin:10px 0 0;font-size:32px;font-weight:900;">{{ consultas_online }}</h1>
         </div>
 
         <div style="background:#f8fafc;border-radius:18px;padding:20px;">
             <strong style="color:#334155;">Presenciais</strong>
-            <h1 style="margin:10px 0 0;font-size:30px;">{{ consultas_presenciais }}</h1>
+            <h1 style="margin:10px 0 0;font-size:32px;font-weight:900;">{{ consultas_presenciais }}</h1>
         </div>
 
         <div style="background:#f0fdfa;border-radius:18px;padding:20px;">
-            <strong style="color:#0f766e;">Secretárias</strong>
-            <h1 style="margin:10px 0 0;font-size:30px;">{{ total_secretarias }}</h1>
+            <strong style="color:#0f766e;">Equipe</strong>
+            <h1 style="margin:10px 0 0;font-size:32px;font-weight:900;">{{ total_usuarios }}</h1>
+            <small style="color:#64748b;">{{ total_medicos }} médicos / {{ total_secretarias }} secretárias</small>
         </div>
 
     </div>
@@ -111,7 +119,7 @@
         </div>
 
         <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:18px;padding:22px;">
-            <h2 style="margin-top:0;">Financeiro</h2>
+            <h2 style="margin-top:0;">Resumo Financeiro</h2>
 
             <div style="display:grid;gap:12px;">
                 <div style="display:flex;justify-content:space-between;background:#dcfce7;padding:12px;border-radius:12px;">
@@ -126,76 +134,109 @@
 
                 <div style="display:flex;justify-content:space-between;background:#ecfeff;padding:12px;border-radius:12px;">
                     <strong>Saldo</strong>
-                    <span>R$ {{ "%.2f"|format(saldo) }}</span>
+                    <span style="font-weight:900;color:{% if saldo >= 0 %}#16a34a{% else %}#dc2626{% endif %};">
+                        R$ {{ "%.2f"|format(saldo) }}
+                    </span>
                 </div>
             </div>
         </div>
 
     </div>
 
-    <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:18px;padding:22px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
-            <div>
-                <h2 style="margin:0;">Próximas Consultas</h2>
-                <p style="color:#64748b;margin:5px 0 0;">Agenda dos próximos atendimentos.</p>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:22px;">
+
+        <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:18px;padding:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                <div>
+                    <h2 style="margin:0;">Próximas Consultas</h2>
+                    <p style="color:#64748b;margin:5px 0 0;">Agenda dos próximos atendimentos.</p>
+                </div>
+
+                <a class="btn" href="{{ url_for('consultas.listar_consultas') }}">Ver Agenda</a>
             </div>
 
-            <a class="btn" href="{{ url_for('consultas.listar_consultas') }}">Ver Agenda</a>
+            {% if proximas_consultas %}
+                <table style="width:100%;border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#f8fafc;text-align:left;">
+                            <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Data/Hora</th>
+                            <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Paciente</th>
+                            <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Médico</th>
+                            <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Tipo</th>
+                            <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for consulta in proximas_consultas %}
+                            {% set paciente = pacientes.get(consulta.paciente_id) %}
+                            {% set medico = medicos.get(consulta.medico_id) %}
+                            <tr>
+                                <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
+                                    <strong>{{ consulta.data_hora.strftime("%d/%m/%Y") }}</strong><br>
+                                    <small>{{ consulta.data_hora.strftime("%H:%M") }}</small>
+                                </td>
+
+                                <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
+                                    {{ paciente.nome if paciente else "-" }}
+                                </td>
+
+                                <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
+                                    {{ medico.nome if medico else "-" }}
+                                </td>
+
+                                <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
+                                    {% if consulta.tipo == "online" %}
+                                        <span style="background:#dbeafe;color:#1d4ed8;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Online</span>
+                                    {% else %}
+                                        <span style="background:#f1f5f9;color:#334155;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Presencial</span>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
+                                    <span style="
+                                        padding:6px 10px;
+                                        border-radius:999px;
+                                        font-weight:800;
+                                        font-size:12px;
+                                        {% if consulta.status == 'confirmada' %}background:#dcfce7;color:#166534;
+                                        {% elif consulta.status == 'cancelada' %}background:#fee2e2;color:#991b1b;
+                                        {% elif consulta.status == 'realizada' %}background:#e0f2fe;color:#075985;
+                                        {% else %}background:#f1f5f9;color:#334155;
+                                        {% endif %}
+                                    ">
+                                        {{ consulta.status|capitalize }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:28px;text-align:center;">
+                    <h3>Nenhuma próxima consulta</h3>
+                    <p style="color:#64748b;">Quando houver consultas futuras, elas aparecerão aqui.</p>
+                </div>
+            {% endif %}
         </div>
 
-        {% if proximas_consultas %}
-            <table style="width:100%;border-collapse:collapse;">
-                <thead>
-                    <tr style="background:#f8fafc;text-align:left;">
-                        <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Data/Hora</th>
-                        <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Paciente</th>
-                        <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Médico</th>
-                        <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Tipo</th>
-                        <th style="padding:13px;border-bottom:1px solid #e5e7eb;">Status</th>
-                    </tr>
-                </thead>
+        <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:18px;padding:22px;">
+            <h2 style="margin-top:0;">Últimos Pacientes</h2>
 
-                <tbody>
-                    {% for consulta in proximas_consultas %}
-                        {% set paciente = pacientes.get(consulta.paciente_id) %}
-                        {% set medico = medicos.get(consulta.medico_id) %}
-                        <tr>
-                            <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
-                                <strong>{{ consulta.data_hora.strftime("%d/%m/%Y") }}</strong><br>
-                                <small>{{ consulta.data_hora.strftime("%H:%M") }}</small>
-                            </td>
-
-                            <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
-                                {{ paciente.nome if paciente else "-" }}
-                            </td>
-
-                            <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
-                                {{ medico.nome if medico else "-" }}
-                            </td>
-
-                            <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
-                                {% if consulta.tipo == "online" %}
-                                    <span style="background:#dbeafe;color:#1d4ed8;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Online</span>
-                                {% else %}
-                                    <span style="background:#f1f5f9;color:#334155;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">Presencial</span>
-                                {% endif %}
-                            </td>
-
-                            <td style="padding:13px;border-bottom:1px solid #e5e7eb;">
-                                <span style="background:#dcfce7;color:#166534;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;">
-                                    {{ consulta.status|capitalize }}
-                                </span>
-                            </td>
-                        </tr>
+            {% if ultimos_pacientes %}
+                <div style="display:grid;gap:12px;">
+                    {% for paciente in ultimos_pacientes %}
+                        <div style="background:#f8fafc;border-radius:14px;padding:13px;">
+                            <strong>{{ paciente.nome }}</strong><br>
+                            <small style="color:#64748b;">{{ paciente.telefone or "Sem telefone" }}</small>
+                        </div>
                     {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:28px;text-align:center;">
-                <h3>Nenhuma próxima consulta</h3>
-                <p style="color:#64748b;">Quando houver consultas futuras, elas aparecerão aqui.</p>
-            </div>
-        {% endif %}
+                </div>
+            {% else %}
+                <p style="color:#64748b;">Nenhum paciente recente.</p>
+            {% endif %}
+        </div>
+
     </div>
 
 </div>
@@ -211,6 +252,7 @@
             datasets: [{
                 label: "Consultas",
                 data: valoresConsultas,
+                fill: true,
                 tension: 0.4
             }]
         },

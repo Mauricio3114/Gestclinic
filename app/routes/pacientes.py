@@ -30,6 +30,26 @@ def limpar_telefone(telefone):
     return "".join(filter(str.isdigit, telefone or ""))
 
 
+def converter_data(valor):
+    if not valor:
+        return None
+
+    if hasattr(valor, "date"):
+        return valor.date()
+
+    valor = str(valor).strip()
+
+    formatos = ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"]
+
+    for formato in formatos:
+        try:
+            return datetime.strptime(valor, formato).date()
+        except ValueError:
+            pass
+
+    return None
+
+
 @pacientes_bp.route("/")
 @login_required
 def listar_pacientes():
@@ -40,7 +60,17 @@ def listar_pacientes():
             clinica_id=current_user.clinica_id
         ).order_by(Paciente.id.desc()).all()
 
-    return render_template("pacientes/index.html", pacientes=pacientes)
+    total_pacientes = len(pacientes)
+    com_telefone = len([p for p in pacientes if p.telefone])
+    com_email = len([p for p in pacientes if p.email])
+
+    return render_template(
+        "pacientes/index.html",
+        pacientes=pacientes,
+        total_pacientes=total_pacientes,
+        com_telefone=com_telefone,
+        com_email=com_email
+    )
 
 
 @pacientes_bp.route("/novo", methods=["GET", "POST"])
@@ -50,6 +80,11 @@ def novo_paciente():
         nome = request.form.get("nome", "").strip()
         telefone = request.form.get("telefone", "").strip()
         cpf = request.form.get("cpf", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        data_nascimento = request.form.get("data_nascimento")
+        endereco = request.form.get("endereco", "").strip()
+        convenio = request.form.get("convenio", "Particular")
+        observacoes = request.form.get("observacoes", "").strip()
 
         if current_user.tipo == "master":
             clinica_id = request.form.get("clinica_id")
@@ -64,22 +99,35 @@ def novo_paciente():
             flash("Clínica não identificada.", "danger")
             return redirect(url_for("pacientes.novo_paciente"))
 
+        telefone_limpo = limpar_telefone(telefone)
+
         existente = None
 
-        if telefone:
+        if telefone_limpo:
             existente = Paciente.query.filter_by(
-                telefone=telefone,
+                telefone=telefone_limpo,
+                clinica_id=int(clinica_id)
+            ).first()
+
+        if not existente and cpf:
+            existente = Paciente.query.filter_by(
+                cpf=cpf,
                 clinica_id=int(clinica_id)
             ).first()
 
         if existente:
-            flash("Paciente já cadastrado com esse telefone.", "warning")
+            flash("Paciente já cadastrado com esse telefone ou CPF.", "warning")
             return redirect(url_for("pacientes.listar_pacientes"))
 
         paciente = Paciente(
             nome=nome,
-            telefone=telefone,
+            telefone=telefone_limpo,
             cpf=cpf,
+            email=email,
+            data_nascimento=converter_data(data_nascimento),
+            endereco=endereco,
+            convenio=convenio or "Particular",
+            observacoes=observacoes,
             clinica_id=int(clinica_id)
         )
 
@@ -90,7 +138,55 @@ def novo_paciente():
         return redirect(url_for("pacientes.listar_pacientes"))
 
     clinicas = Clinica.query.order_by(Clinica.nome.asc()).all() if current_user.tipo == "master" else []
-    return render_template("pacientes/form.html", clinicas=clinicas)
+    return render_template("pacientes/form.html", clinicas=clinicas, paciente=None)
+
+
+@pacientes_bp.route("/editar/<int:paciente_id>", methods=["GET", "POST"])
+@login_required
+def editar_paciente(paciente_id):
+    paciente = Paciente.query.get_or_404(paciente_id)
+
+    if current_user.tipo != "master" and paciente.clinica_id != current_user.clinica_id:
+        flash("Sem permissão para editar este paciente.", "danger")
+        return redirect(url_for("pacientes.listar_pacientes"))
+
+    if request.method == "POST":
+        paciente.nome = request.form.get("nome", "").strip()
+        paciente.telefone = limpar_telefone(request.form.get("telefone", "").strip())
+        paciente.cpf = request.form.get("cpf", "").strip()
+        paciente.email = request.form.get("email", "").strip().lower()
+        paciente.data_nascimento = converter_data(request.form.get("data_nascimento"))
+        paciente.endereco = request.form.get("endereco", "").strip()
+        paciente.convenio = request.form.get("convenio", "Particular")
+        paciente.observacoes = request.form.get("observacoes", "").strip()
+
+        if not paciente.nome:
+            flash("Informe o nome do paciente.", "danger")
+            return redirect(url_for("pacientes.editar_paciente", paciente_id=paciente.id))
+
+        db.session.commit()
+
+        flash("Paciente atualizado com sucesso.", "success")
+        return redirect(url_for("pacientes.listar_pacientes"))
+
+    clinicas = Clinica.query.order_by(Clinica.nome.asc()).all() if current_user.tipo == "master" else []
+    return render_template("pacientes/form.html", clinicas=clinicas, paciente=paciente)
+
+
+@pacientes_bp.route("/excluir/<int:paciente_id>")
+@login_required
+def excluir_paciente(paciente_id):
+    paciente = Paciente.query.get_or_404(paciente_id)
+
+    if current_user.tipo != "master" and paciente.clinica_id != current_user.clinica_id:
+        flash("Sem permissão para excluir este paciente.", "danger")
+        return redirect(url_for("pacientes.listar_pacientes"))
+
+    db.session.delete(paciente)
+    db.session.commit()
+
+    flash("Paciente excluído com sucesso.", "success")
+    return redirect(url_for("pacientes.listar_pacientes"))
 
 
 @pacientes_bp.route("/importar", methods=["GET", "POST"])
@@ -159,9 +255,12 @@ def importar_pacientes():
             telefone = pegar_valor(linha, ["telefone", "celular", "whatsapp", "fone"])
             cpf = pegar_valor(linha, ["cpf", "documento"])
             email = pegar_valor(linha, ["email", "e_mail"])
-            endereco = pegar_valor(linha, ["endereco", "endereço", "rua"])
+            endereco = pegar_valor(linha, ["endereco", "endereço", "rua", "endereco_completo"])
             cidade = pegar_valor(linha, ["cidade"])
             estado = pegar_valor(linha, ["estado", "uf"])
+            convenio = pegar_valor(linha, ["convenio", "convênio"]) or "Particular"
+            observacoes = pegar_valor(linha, ["observacoes", "observações", "obs"])
+            data_nascimento = pegar_valor(linha, ["data_nascimento", "nascimento"])
 
             telefone = limpar_telefone(telefone)
 
@@ -195,6 +294,9 @@ def importar_pacientes():
                 endereco=endereco,
                 cidade=cidade,
                 estado=estado[:2].upper() if estado else None,
+                convenio=convenio,
+                observacoes=observacoes,
+                data_nascimento=converter_data(data_nascimento),
                 clinica_id=int(clinica_id)
             )
 

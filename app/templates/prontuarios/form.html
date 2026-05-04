@@ -1,63 +1,117 @@
 {% extends "base.html" %}
 
-{% block title %}Novo Prontuário - GestClinic{% endblock %}
+{% block title %}
+    {% if prontuario %}Editar Prontuário{% else %}Novo Prontuário{% endif %} - GestClinic
+{% endblock %}
 
 {% block content %}
 <div class="page-card">
-    <h1>Novo Prontuário</h1>
-    <p style="color:#64748b;margin-top:-5px;">Registre as informações clínicas do atendimento.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div>
+            <h1 style="margin-bottom:5px;">
+                {% if prontuario %}Editar Prontuário{% else %}Novo Prontuário{% endif %}
+            </h1>
+            <p style="color:#64748b;margin:0;">Registre as informações clínicas do atendimento.</p>
+        </div>
+
+        <a class="btn btn-danger" href="{{ url_for('prontuarios.listar_prontuarios') }}">Voltar</a>
+    </div>
 
     <form method="POST" style="margin-top:24px;">
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;">
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:18px;padding:20px;margin-bottom:22px;">
+            <h2 style="margin-top:0;">Dados do Atendimento</h2>
 
-            <div class="form-group">
-                <label>Paciente *</label>
-                <select name="paciente_id" required style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
-                    <option value="">Selecione o paciente</option>
-                    {% for paciente in pacientes %}
-                        <option value="{{ paciente.id }}">{{ paciente.nome }} - {{ paciente.telefone or "" }}</option>
-                    {% endfor %}
-                </select>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;">
+                <div class="form-group">
+                    <label>Paciente *</label>
+                    <select name="paciente_id" required>
+                        <option value="">Selecione o paciente</option>
+                        {% for paciente in pacientes %}
+                            <option value="{{ paciente.id }}"
+                                {% if prontuario and prontuario.paciente_id == paciente.id %}selected{% endif %}>
+                                {{ paciente.nome }}{% if paciente.telefone %} - {{ paciente.telefone }}{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Médico</label>
+                    <select name="medico_id">
+                        <option value="">Selecione o médico</option>
+                        {% for medico in medicos %}
+                            <option value="{{ medico.id }}"
+                                {% if prontuario and prontuario.medico_id == medico.id %}selected{% endif %}>
+                                {{ medico.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
             </div>
+        </div>
 
-            <div class="form-group">
-                <label>Médico</label>
-                <select name="medico_id" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;">
-                    <option value="">Selecione o médico</option>
-                    {% for medico in medicos %}
-                        <option value="{{ medico.id }}">{{ medico.nome }}</option>
-                    {% endfor %}
-                </select>
+        <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:18px;padding:20px;margin-bottom:22px;">
+            <h2 style="margin-top:0;">Sinais / Dados Clínicos</h2>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+                <div class="form-group">
+                    <label>Pressão Arterial</label>
+                    <input type="text" name="pressao_arterial" placeholder="Ex: 120x80"
+                           value="{{ prontuario.pressao_arterial if prontuario else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Peso</label>
+                    <input type="text" name="peso" placeholder="Ex: 75kg"
+                           value="{{ prontuario.peso if prontuario else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Altura</label>
+                    <input type="text" name="altura" placeholder="Ex: 1,75m"
+                           value="{{ prontuario.altura if prontuario else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Temperatura</label>
+                    <input type="text" name="temperatura" placeholder="Ex: 36,5°C"
+                           value="{{ prontuario.temperatura if prontuario else '' }}">
+                </div>
             </div>
+        </div>
 
-            <div class="form-group" style="grid-column:1 / -1;">
+        <div style="display:grid;grid-template-columns:1fr;gap:18px;">
+            <div class="form-group">
                 <label>Queixa Principal</label>
-                <textarea name="queixa_principal" rows="3" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+                <textarea name="queixa_principal" rows="3" placeholder="Relato principal do paciente...">{{ prontuario.queixa_principal if prontuario else '' }}</textarea>
             </div>
 
-            <div class="form-group" style="grid-column:1 / -1;">
+            <div class="form-group">
                 <label>Histórico da Doença Atual</label>
-                <textarea name="historico_doenca" rows="4" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+                <textarea name="historico_doenca" rows="4" placeholder="Histórico, evolução, sintomas e informações relevantes...">{{ prontuario.historico_doenca if prontuario else '' }}</textarea>
             </div>
 
-            <div class="form-group" style="grid-column:1 / -1;">
-                <label>Diagnóstico</label>
-                <textarea name="diagnostico" rows="3" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+            <div class="form-group">
+                <label>Diagnóstico / Hipótese Diagnóstica</label>
+                <textarea name="diagnostico" rows="3" placeholder="Diagnóstico ou hipótese clínica...">{{ prontuario.diagnostico if prontuario else '' }}</textarea>
             </div>
 
-            <div class="form-group" style="grid-column:1 / -1;">
+            <div class="form-group">
                 <label>Conduta / Orientações</label>
-                <textarea name="conduta" rows="4" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+                <textarea name="conduta" rows="4" placeholder="Conduta médica, orientações, solicitação de exames, retorno...">{{ prontuario.conduta if prontuario else '' }}</textarea>
             </div>
 
-            <div class="form-group" style="grid-column:1 / -1;">
-                <label>Observações</label>
-                <textarea name="observacoes" rows="3" style="width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;"></textarea>
+            <div class="form-group">
+                <label>Observações Internas</label>
+                <textarea name="observacoes" rows="3" placeholder="Observações adicionais...">{{ prontuario.observacoes if prontuario else '' }}</textarea>
             </div>
         </div>
 
         <div style="margin-top:24px;display:flex;gap:10px;">
-            <button class="btn" type="submit">Salvar Prontuário</button>
+            <button class="btn" type="submit">
+                {% if prontuario %}Salvar Alterações{% else %}Salvar Prontuário{% endif %}
+            </button>
+
             <a class="btn btn-danger" href="{{ url_for('prontuarios.listar_prontuarios') }}">Cancelar</a>
         </div>
     </form>

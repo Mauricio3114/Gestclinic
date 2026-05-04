@@ -7,6 +7,8 @@ from app.models.paciente import Paciente
 from app.models.clinica import Clinica
 from app.models.usuario import Usuario
 from app.models.financeiro import Financeiro
+from app.models.prontuario import Prontuario
+from app.models.prescricao import Prescricao
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
 
@@ -23,9 +25,9 @@ def dashboard():
     inicio_amanha = datetime.combine(amanha, datetime.min.time())
     fim_amanha = datetime.combine(amanha, datetime.max.time())
 
-    if current_user.tipo == "master":
-        filtro_clinica = True
+    inicio_mes = datetime(hoje.year, hoje.month, 1)
 
+    if current_user.tipo == "master":
         total_pacientes = Paciente.query.count()
         total_consultas = Consulta.query.count()
         total_clinicas = Clinica.query.count()
@@ -35,13 +37,20 @@ def dashboard():
         pacientes_base = Paciente.query
         usuarios_base = Usuario.query
         financeiro_base = Financeiro.query
+        prontuarios_base = Prontuario.query
+        prescricoes_base = Prescricao.query
 
     else:
-        filtro_clinica = Consulta.clinica_id == current_user.clinica_id
+        total_pacientes = Paciente.query.filter_by(
+            clinica_id=current_user.clinica_id
+        ).count()
 
-        total_pacientes = Paciente.query.filter_by(clinica_id=current_user.clinica_id).count()
-        total_consultas = Consulta.query.filter_by(clinica_id=current_user.clinica_id).count()
+        total_consultas = Consulta.query.filter_by(
+            clinica_id=current_user.clinica_id
+        ).count()
+
         total_clinicas = 1
+
         total_medicos = Usuario.query.filter_by(
             clinica_id=current_user.clinica_id,
             tipo="medico"
@@ -51,6 +60,8 @@ def dashboard():
         pacientes_base = Paciente.query.filter_by(clinica_id=current_user.clinica_id)
         usuarios_base = Usuario.query.filter_by(clinica_id=current_user.clinica_id)
         financeiro_base = Financeiro.query.filter_by(clinica_id=current_user.clinica_id)
+        prontuarios_base = Prontuario.query.filter_by(clinica_id=current_user.clinica_id)
+        prescricoes_base = Prescricao.query.filter_by(clinica_id=current_user.clinica_id)
 
     consultas_hoje = consultas_base.filter(
         Consulta.data_hora >= inicio_hoje,
@@ -73,6 +84,17 @@ def dashboard():
     total_usuarios = usuarios_base.count()
     total_secretarias = usuarios_base.filter_by(tipo="secretaria").count()
 
+    total_prontuarios = prontuarios_base.count()
+    total_receitas_emitidas = prescricoes_base.count()
+
+    pacientes_mes = pacientes_base.filter(
+        Paciente.criado_em >= inicio_mes
+    ).count()
+
+    prontuarios_mes = prontuarios_base.filter(
+        Prontuario.criado_em >= inicio_mes
+    ).count()
+
     receitas = financeiro_base.filter_by(tipo="receita").all()
     despesas = financeiro_base.filter_by(tipo="despesa").all()
 
@@ -83,6 +105,8 @@ def dashboard():
     proximas_consultas = consultas_base.filter(
         Consulta.data_hora >= datetime.now()
     ).order_by(Consulta.data_hora.asc()).limit(6).all()
+
+    ultimos_pacientes = pacientes_base.order_by(Paciente.id.desc()).limit(5).all()
 
     pacientes = {p.id: p for p in pacientes_base.all()}
     medicos = {m.id: m for m in usuarios_base.all()}
@@ -122,7 +146,12 @@ def dashboard():
         total_receitas=total_receitas,
         total_despesas=total_despesas,
         saldo=saldo,
+        total_prontuarios=total_prontuarios,
+        total_receitas_emitidas=total_receitas_emitidas,
+        pacientes_mes=pacientes_mes,
+        prontuarios_mes=prontuarios_mes,
         proximas_consultas=proximas_consultas,
+        ultimos_pacientes=ultimos_pacientes,
         pacientes=pacientes,
         medicos=medicos,
         ultimos_7_dias_labels=ultimos_7_dias_labels,

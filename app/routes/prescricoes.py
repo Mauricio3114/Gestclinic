@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 from io import BytesIO
 from datetime import datetime
+import re
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -18,6 +19,16 @@ from app.models.usuario import Usuario
 from app.models.clinica import Clinica
 
 prescricoes_bp = Blueprint("prescricoes", __name__, url_prefix="/prescricoes")
+
+
+def limpar_nome_arquivo(nome):
+    nome = nome or "paciente"
+    nome = re.sub(r"[^a-zA-Z0-9_-]+", "_", nome.strip())
+    return nome[:80]
+
+
+def texto_html(valor):
+    return (valor or "-").replace("\n", "<br/>")
 
 
 @prescricoes_bp.route("/")
@@ -71,14 +82,22 @@ def nova_prescricao():
     if request.method == "POST":
         paciente_id = request.form.get("paciente_id")
         medico_id = request.form.get("medico_id")
-        medicamentos = request.form.get("medicamentos")
-        orientacoes = request.form.get("orientacoes")
+        medicamentos = request.form.get("medicamentos", "").strip()
+        orientacoes = request.form.get("orientacoes", "").strip()
 
         if not paciente_id or not medicamentos:
             flash("Informe o paciente e os medicamentos.", "danger")
             return redirect(url_for("prescricoes.nova_prescricao"))
 
         paciente = Paciente.query.get(int(paciente_id))
+
+        if not paciente:
+            flash("Paciente não encontrado.", "danger")
+            return redirect(url_for("prescricoes.nova_prescricao"))
+
+        if current_user.tipo != "master" and paciente.clinica_id != current_user.clinica_id:
+            flash("Esse paciente não pertence à sua clínica.", "danger")
+            return redirect(url_for("prescricoes.nova_prescricao"))
 
         if current_user.tipo == "master":
             clinica_id = paciente.clinica_id
@@ -122,26 +141,37 @@ def gerar_pdf(prescricao_id):
         pagesize=A4,
         rightMargin=2 * cm,
         leftMargin=2 * cm,
-        topMargin=1.5 * cm,
-        bottomMargin=1.5 * cm
+        topMargin=1.4 * cm,
+        bottomMargin=1.4 * cm
     )
 
     styles = getSampleStyleSheet()
 
-    titulo = ParagraphStyle(
-        "Titulo",
+    titulo_clinica = ParagraphStyle(
+        "TituloClinica",
         parent=styles["Title"],
-        fontSize=22,
+        fontSize=20,
+        leading=24,
         textColor=colors.HexColor("#0f766e"),
-        spaceAfter=12
+        spaceAfter=4
+    )
+
+    titulo_receita = ParagraphStyle(
+        "TituloReceita",
+        parent=styles["Title"],
+        fontSize=18,
+        leading=22,
+        textColor=colors.HexColor("#0f172a"),
+        alignment=1,
+        spaceAfter=4
     )
 
     subtitulo = ParagraphStyle(
         "Subtitulo",
         parent=styles["Normal"],
-        fontSize=10,
+        fontSize=9.5,
         textColor=colors.HexColor("#475569"),
-        leading=14
+        leading=13
     )
 
     secao = ParagraphStyle(
@@ -149,7 +179,7 @@ def gerar_pdf(prescricao_id):
         parent=styles["Heading3"],
         fontSize=13,
         textColor=colors.HexColor("#0f172a"),
-        spaceBefore=12,
+        spaceBefore=8,
         spaceAfter=8
     )
 
@@ -157,7 +187,16 @@ def gerar_pdf(prescricao_id):
         "Texto",
         parent=styles["Normal"],
         fontSize=11,
-        leading=16
+        leading=17,
+        textColor=colors.HexColor("#1f2937")
+    )
+
+    texto_pequeno = ParagraphStyle(
+        "TextoPequeno",
+        parent=styles["Normal"],
+        fontSize=9,
+        leading=12,
+        textColor=colors.HexColor("#64748b")
     )
 
     elements = []
@@ -165,31 +204,33 @@ def gerar_pdf(prescricao_id):
     nome_clinica = clinica.nome if clinica else "GestClinic"
     telefone_clinica = clinica.telefone if clinica and clinica.telefone else "-"
     endereco_clinica = clinica.endereco if clinica and clinica.endereco else "-"
-    cidade_estado = ""
-    if clinica:
-        cidade_estado = f"{clinica.cidade or ''} {clinica.estado or ''}".strip()
+    cidade_estado = f"{clinica.cidade or ''} {clinica.estado or ''}".strip() if clinica else ""
+    email_clinica = clinica.email if clinica and clinica.email else "-"
 
     cabecalho = [
         [
-            Paragraph(f"<b>{nome_clinica}</b>", titulo),
-            Paragraph("<b>RECEITA MÉDICA</b>", titulo)
+            Paragraph(f"<b>{nome_clinica}</b>", titulo_clinica),
+            Paragraph("<b>RECEITA MÉDICA</b>", titulo_receita)
         ],
         [
             Paragraph(
-                f"Telefone: {telefone_clinica}<br/>Endereço: {endereco_clinica}<br/>{cidade_estado}",
+                f"Telefone: {telefone_clinica}<br/>"
+                f"E-mail: {email_clinica}<br/>"
+                f"Endereço: {endereco_clinica}<br/>"
+                f"{cidade_estado}",
                 subtitulo
             ),
             Paragraph(
-                f"Emitida em: {datetime.now().strftime('%d/%m/%Y às %H:%M')}",
+                f"Emitida em:<br/><b>{datetime.now().strftime('%d/%m/%Y às %H:%M')}</b>",
                 subtitulo
             )
         ]
     ]
 
-    tabela_cabecalho = Table(cabecalho, colWidths=[10 * cm, 7 * cm])
+    tabela_cabecalho = Table(cabecalho, colWidths=[10.5 * cm, 6.5 * cm])
     tabela_cabecalho.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#ecfdf5")),
-        ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#0f766e")),
+        ("BOX", (0, 0), (-1, -1), 1.2, colors.HexColor("#0f766e")),
         ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#99f6e4")),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 12),
@@ -202,6 +243,7 @@ def gerar_pdf(prescricao_id):
         ["Paciente", paciente.nome if paciente else "-"],
         ["Telefone", paciente.telefone if paciente and paciente.telefone else "-"],
         ["CPF", paciente.cpf if paciente and paciente.cpf else "-"],
+        ["Nascimento", paciente.data_nascimento.strftime("%d/%m/%Y") if paciente and paciente.data_nascimento else "-"],
         ["Médico", medico.nome if medico else "-"],
     ]
 
@@ -213,20 +255,45 @@ def gerar_pdf(prescricao_id):
         ("INNERGRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#e2e8f0")),
         ("PADDING", (0, 0), (-1, -1), 9),
         ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
 
     elements.append(tabela_dados)
-    elements.append(Spacer(1, 18))
+    elements.append(Spacer(1, 20))
 
-    elements.append(Paragraph("Medicamentos", secao))
-    elements.append(Paragraph((prescricao.medicamentos or "-").replace("\n", "<br/>"), texto))
+    bloco_medicamentos = [
+        [Paragraph("<b>Medicamentos / Prescrição</b>", secao)],
+        [Paragraph(texto_html(prescricao.medicamentos), texto)]
+    ]
 
+    tabela_medicamentos = Table(bloco_medicamentos, colWidths=[17 * cm])
+    tabela_medicamentos.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#f8fafc")),
+        ("BOX", (0, 0), (-1, -1), 0.7, colors.HexColor("#cbd5e1")),
+        ("LINEBELOW", (0, 0), (0, 0), 0.5, colors.HexColor("#e2e8f0")),
+        ("PADDING", (0, 0), (-1, -1), 12),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]))
+
+    elements.append(tabela_medicamentos)
     elements.append(Spacer(1, 14))
 
-    elements.append(Paragraph("Orientações", secao))
-    elements.append(Paragraph((prescricao.orientacoes or "-").replace("\n", "<br/>"), texto))
+    bloco_orientacoes = [
+        [Paragraph("<b>Orientações</b>", secao)],
+        [Paragraph(texto_html(prescricao.orientacoes), texto)]
+    ]
 
-    elements.append(Spacer(1, 60))
+    tabela_orientacoes = Table(bloco_orientacoes, colWidths=[17 * cm])
+    tabela_orientacoes.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#f8fafc")),
+        ("BOX", (0, 0), (-1, -1), 0.7, colors.HexColor("#cbd5e1")),
+        ("LINEBELOW", (0, 0), (0, 0), 0.5, colors.HexColor("#e2e8f0")),
+        ("PADDING", (0, 0), (-1, -1), 12),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]))
+
+    elements.append(tabela_orientacoes)
+    elements.append(Spacer(1, 48))
 
     assinatura = [
         ["________________________________________"],
@@ -240,15 +307,22 @@ def gerar_pdf(prescricao_id):
         ("TEXTCOLOR", (0, 1), (0, 1), colors.HexColor("#0f172a")),
         ("FONTNAME", (0, 1), (0, 1), "Helvetica-Bold"),
         ("FONTSIZE", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
     ]))
 
     elements.append(tabela_assinatura)
+    elements.append(Spacer(1, 18))
+
+    elements.append(Paragraph(
+        "Documento gerado pelo GestClinic. Esta receita deve ser utilizada conforme orientação do profissional responsável.",
+        texto_pequeno
+    ))
 
     doc.build(elements)
 
     buffer.seek(0)
 
-    nome_arquivo = f"receita_{paciente.nome if paciente else 'paciente'}.pdf".replace(" ", "_")
+    nome_arquivo = f"receita_{limpar_nome_arquivo(paciente.nome if paciente else 'paciente')}.pdf"
 
     return send_file(
         buffer,

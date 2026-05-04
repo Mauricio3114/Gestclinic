@@ -14,30 +14,36 @@ prontuarios_bp = Blueprint("prontuarios", __name__, url_prefix="/prontuarios")
 def listar_prontuarios():
     if current_user.tipo == "master":
         prontuarios = Prontuario.query.order_by(Prontuario.id.desc()).all()
-        pacientes = {p.id: p for p in Paciente.query.all()}
-        medicos = {m.id: m for m in Usuario.query.all()}
+        pacientes_lista = Paciente.query.all()
+        medicos_lista = Usuario.query.all()
     else:
         prontuarios = Prontuario.query.filter_by(
             clinica_id=current_user.clinica_id
         ).order_by(Prontuario.id.desc()).all()
 
-        pacientes = {
-            p.id: p for p in Paciente.query.filter_by(
-                clinica_id=current_user.clinica_id
-            ).all()
-        }
+        pacientes_lista = Paciente.query.filter_by(
+            clinica_id=current_user.clinica_id
+        ).all()
 
-        medicos = {
-            m.id: m for m in Usuario.query.filter_by(
-                clinica_id=current_user.clinica_id
-            ).all()
-        }
+        medicos_lista = Usuario.query.filter_by(
+            clinica_id=current_user.clinica_id
+        ).all()
+
+    pacientes = {p.id: p for p in pacientes_lista}
+    medicos = {m.id: m for m in medicos_lista}
+
+    total_prontuarios = len(prontuarios)
+    total_pacientes_com_prontuario = len(set([p.paciente_id for p in prontuarios]))
+    total_com_diagnostico = len([p for p in prontuarios if p.diagnostico])
 
     return render_template(
         "prontuarios/index.html",
         prontuarios=prontuarios,
         pacientes=pacientes,
-        medicos=medicos
+        medicos=medicos,
+        total_prontuarios=total_prontuarios,
+        total_pacientes_com_prontuario=total_pacientes_com_prontuario,
+        total_com_diagnostico=total_com_diagnostico
     )
 
 
@@ -84,6 +90,10 @@ def novo_prontuario():
             diagnostico=request.form.get("diagnostico"),
             conduta=request.form.get("conduta"),
             observacoes=request.form.get("observacoes"),
+            pressao_arterial=request.form.get("pressao_arterial"),
+            peso=request.form.get("peso"),
+            altura=request.form.get("altura"),
+            temperatura=request.form.get("temperatura"),
             clinica_id=clinica_id
         )
 
@@ -91,13 +101,81 @@ def novo_prontuario():
         db.session.commit()
 
         flash("Prontuário salvo com sucesso.", "success")
-        return redirect(url_for("prontuarios.listar_prontuarios"))
+        return redirect(url_for("prontuarios.visualizar_prontuario", prontuario_id=prontuario.id))
 
     return render_template(
         "prontuarios/form.html",
         pacientes=pacientes,
-        medicos=medicos
+        medicos=medicos,
+        prontuario=None
     )
+
+
+@prontuarios_bp.route("/editar/<int:prontuario_id>", methods=["GET", "POST"])
+@login_required
+def editar_prontuario(prontuario_id):
+    prontuario = Prontuario.query.get_or_404(prontuario_id)
+
+    if current_user.tipo != "master" and prontuario.clinica_id != current_user.clinica_id:
+        flash("Acesso negado.", "danger")
+        return redirect(url_for("prontuarios.listar_prontuarios"))
+
+    if current_user.tipo == "master":
+        pacientes = Paciente.query.order_by(Paciente.nome.asc()).all()
+        medicos = Usuario.query.filter_by(tipo="medico").order_by(Usuario.nome.asc()).all()
+    else:
+        pacientes = Paciente.query.filter_by(
+            clinica_id=current_user.clinica_id
+        ).order_by(Paciente.nome.asc()).all()
+
+        medicos = Usuario.query.filter_by(
+            clinica_id=current_user.clinica_id,
+            tipo="medico"
+        ).order_by(Usuario.nome.asc()).all()
+
+    if request.method == "POST":
+        prontuario.paciente_id = int(request.form.get("paciente_id"))
+        medico_id = request.form.get("medico_id")
+        prontuario.medico_id = int(medico_id) if medico_id else None
+
+        prontuario.queixa_principal = request.form.get("queixa_principal")
+        prontuario.historico_doenca = request.form.get("historico_doenca")
+        prontuario.diagnostico = request.form.get("diagnostico")
+        prontuario.conduta = request.form.get("conduta")
+        prontuario.observacoes = request.form.get("observacoes")
+
+        prontuario.pressao_arterial = request.form.get("pressao_arterial")
+        prontuario.peso = request.form.get("peso")
+        prontuario.altura = request.form.get("altura")
+        prontuario.temperatura = request.form.get("temperatura")
+
+        db.session.commit()
+
+        flash("Prontuário atualizado com sucesso.", "success")
+        return redirect(url_for("prontuarios.visualizar_prontuario", prontuario_id=prontuario.id))
+
+    return render_template(
+        "prontuarios/form.html",
+        pacientes=pacientes,
+        medicos=medicos,
+        prontuario=prontuario
+    )
+
+
+@prontuarios_bp.route("/excluir/<int:prontuario_id>")
+@login_required
+def excluir_prontuario(prontuario_id):
+    prontuario = Prontuario.query.get_or_404(prontuario_id)
+
+    if current_user.tipo != "master" and prontuario.clinica_id != current_user.clinica_id:
+        flash("Acesso negado.", "danger")
+        return redirect(url_for("prontuarios.listar_prontuarios"))
+
+    db.session.delete(prontuario)
+    db.session.commit()
+
+    flash("Prontuário excluído com sucesso.", "success")
+    return redirect(url_for("prontuarios.listar_prontuarios"))
 
 
 @prontuarios_bp.route("/<int:prontuario_id>")

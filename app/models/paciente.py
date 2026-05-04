@@ -1,6 +1,7 @@
 from app import db
 from datetime import datetime
 
+
 class Paciente(db.Model):
     __tablename__ = "pacientes"
 
@@ -16,6 +17,7 @@ class Paciente(db.Model):
     endereco = db.Column(db.String(255))
     cidade = db.Column(db.String(100))
     estado = db.Column(db.String(2))
+    convenio = db.Column(db.String(80), default="Particular")
 
     observacoes = db.Column(db.Text)
 

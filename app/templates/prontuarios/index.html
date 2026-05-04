@@ -4,10 +4,10 @@
 
 {% block content %}
 <div class="page-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
         <div>
-            <h1>Prontuários</h1>
-            <p style="color:#64748b;">Histórico clínico dos pacientes.</p>
+            <h1 style="margin-bottom:5px;">Prontuários</h1>
+            <p style="color:#64748b;margin:0;">Histórico clínico, diagnósticos e evolução dos pacientes.</p>
         </div>
 
         <a class="btn" href="{{ url_for('prontuarios.novo_prontuario') }}">
@@ -15,54 +15,91 @@
         </a>
     </div>
 
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+        <div style="background:#ecfeff;border-radius:18px;padding:18px;">
+            <strong style="color:#155e75;">Total de Prontuários</strong>
+            <h2 style="margin:8px 0 0;font-size:30px;">{{ total_prontuarios }}</h2>
+        </div>
+
+        <div style="background:#f0fdf4;border-radius:18px;padding:18px;">
+            <strong style="color:#166534;">Pacientes com Histórico</strong>
+            <h2 style="margin:8px 0 0;font-size:30px;">{{ total_pacientes_com_prontuario }}</h2>
+        </div>
+
+        <div style="background:#fef3c7;border-radius:18px;padding:18px;">
+            <strong style="color:#92400e;">Com Diagnóstico</strong>
+            <h2 style="margin:8px 0 0;font-size:30px;">{{ total_com_diagnostico }}</h2>
+        </div>
+    </div>
+
     {% if prontuarios %}
-        <table style="width:100%;border-collapse:collapse;">
-            <thead>
-                <tr style="background:#f8fafc;text-align:left;">
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Data</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Paciente</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Médico</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Diagnóstico</th>
-                    <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ação</th>
-                </tr>
-            </thead>
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr style="background:#f8fafc;text-align:left;">
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Data</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Paciente</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Médico</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Resumo Clínico</th>
+                        <th style="padding:14px;border-bottom:1px solid #e5e7eb;">Ações</th>
+                    </tr>
+                </thead>
 
-            <tbody>
-                {% for prontuario in prontuarios %}
-                {% set paciente = pacientes.get(prontuario.paciente_id) %}
-                {% set medico = medicos.get(prontuario.medico_id) %}
+                <tbody>
+                    {% for prontuario in prontuarios %}
+                    {% set paciente = pacientes.get(prontuario.paciente_id) %}
+                    {% set medico = medicos.get(prontuario.medico_id) %}
 
-                <tr>
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        <strong>{{ prontuario.criado_em.strftime("%d/%m/%Y") }}</strong><br>
-                        <small>{{ prontuario.criado_em.strftime("%H:%M") }}</small>
-                    </td>
+                    <tr>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <strong>{{ prontuario.criado_em.strftime("%d/%m/%Y") }}</strong><br>
+                            <small style="color:#64748b;">{{ prontuario.criado_em.strftime("%H:%M") }}</small>
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        {{ paciente.nome if paciente else "-" }}
-                    </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <strong>{{ paciente.nome if paciente else "-" }}</strong><br>
+                            <small style="color:#64748b;">{{ paciente.telefone if paciente else "" }}</small>
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        {{ medico.nome if medico else "-" }}
-                    </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            {{ medico.nome if medico else "-" }}
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        {{ prontuario.diagnostico[:80] if prontuario.diagnostico else "-" }}
-                    </td>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <strong>Diagnóstico:</strong>
+                            {{ prontuario.diagnostico[:90] if prontuario.diagnostico else "-" }}<br>
+                            <small style="color:#64748b;">
+                                Queixa: {{ prontuario.queixa_principal[:90] if prontuario.queixa_principal else "-" }}
+                            </small>
+                        </td>
 
-                    <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
-                        <a class="btn" href="{{ url_for('prontuarios.visualizar_prontuario', prontuario_id=prontuario.id) }}">
-                            Ver
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        <td style="padding:14px;border-bottom:1px solid #e5e7eb;">
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <a class="btn" href="{{ url_for('prontuarios.visualizar_prontuario', prontuario_id=prontuario.id) }}" style="padding:8px 10px;font-size:12px;">
+                                    Ver
+                                </a>
+
+                                <a class="btn" href="{{ url_for('prontuarios.editar_prontuario', prontuario_id=prontuario.id) }}" style="background:#2563eb;padding:8px 10px;font-size:12px;">
+                                    Editar
+                                </a>
+
+                                <a class="btn" href="{{ url_for('prontuarios.excluir_prontuario', prontuario_id=prontuario.id) }}"
+                                   onclick="return confirm('Deseja excluir este prontuário?')"
+                                   style="background:#dc2626;padding:8px 10px;font-size:12px;">
+                                    Excluir
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
-        <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:30px;text-align:center;">
+        <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:18px;padding:34px;text-align:center;">
             <h2>Nenhum prontuário cadastrado</h2>
-            <p style="color:#64748b;">Crie o primeiro prontuário do paciente.</p>
+            <p style="color:#64748b;">Registre o primeiro atendimento clínico do paciente.</p>
+            <a class="btn" href="{{ url_for('prontuarios.novo_prontuario') }}">+ Novo Prontuário</a>
         </div>
     {% endif %}
 </div>

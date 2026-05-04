@@ -4,54 +4,119 @@
 
 {% block content %}
 <div class="page-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
         <div>
-            <h1>Prontuário do Paciente</h1>
-            <p style="color:#64748b;">
+            <h1 style="margin-bottom:5px;">Prontuário do Paciente</h1>
+            <p style="color:#64748b;margin:0;">
                 Atendimento registrado em {{ prontuario.criado_em.strftime("%d/%m/%Y às %H:%M") }}
             </p>
         </div>
 
-        <a class="btn" href="{{ url_for('prontuarios.listar_prontuarios') }}">Voltar</a>
+        <div style="display:flex;gap:10px;">
+            <a class="btn" href="{{ url_for('prontuarios.editar_prontuario', prontuario_id=prontuario.id) }}" style="background:#2563eb;">
+                Editar
+            </a>
+
+            <a class="btn btn-danger"
+               href="{{ url_for('prontuarios.excluir_prontuario', prontuario_id=prontuario.id) }}"
+               onclick="return confirm('Deseja excluir este prontuário?')">
+                Excluir
+            </a>
+
+            <a class="btn" href="{{ url_for('prontuarios.listar_prontuarios') }}">
+                Voltar
+            </a>
+        </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;">
-        <div style="background:#f8fafc;border-radius:16px;padding:18px;">
-            <strong>Paciente</strong>
-            <p style="margin:8px 0 0;">{{ paciente.nome if paciente else "-" }}</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:24px;">
+
+        <div style="background:#ecfeff;border-radius:18px;padding:18px;">
+            <strong style="color:#155e75;">Paciente</strong>
+            <h3 style="margin:8px 0 4px;">{{ paciente.nome if paciente else "-" }}</h3>
+            <small style="color:#64748b;">
+                {{ paciente.telefone if paciente and paciente.telefone else "Telefone não informado" }}
+            </small>
         </div>
 
-        <div style="background:#f8fafc;border-radius:16px;padding:18px;">
-            <strong>Médico</strong>
-            <p style="margin:8px 0 0;">{{ medico.nome if medico else "-" }}</p>
+        <div style="background:#f0fdf4;border-radius:18px;padding:18px;">
+            <strong style="color:#166534;">Médico</strong>
+            <h3 style="margin:8px 0 4px;">{{ medico.nome if medico else "-" }}</h3>
+            <small style="color:#64748b;">Responsável pelo atendimento</small>
+        </div>
+
+        <div style="background:#fef3c7;border-radius:18px;padding:18px;">
+            <strong style="color:#92400e;">Última atualização</strong>
+            <h3 style="margin:8px 0 4px;">
+                {% if prontuario.atualizado_em %}
+                    {{ prontuario.atualizado_em.strftime("%d/%m/%Y") }}
+                {% else %}
+                    {{ prontuario.criado_em.strftime("%d/%m/%Y") }}
+                {% endif %}
+            </h3>
+            <small style="color:#64748b;">
+                {% if prontuario.atualizado_em %}
+                    {{ prontuario.atualizado_em.strftime("%H:%M") }}
+                {% else %}
+                    {{ prontuario.criado_em.strftime("%H:%M") }}
+                {% endif %}
+            </small>
+        </div>
+
+    </div>
+
+    <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:18px;padding:20px;margin-bottom:24px;">
+        <h2 style="margin-top:0;">Sinais / Dados Clínicos</h2>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+            <div style="background:white;border-radius:14px;padding:14px;">
+                <strong>Pressão</strong>
+                <p style="margin:8px 0 0;">{{ prontuario.pressao_arterial or "-" }}</p>
+            </div>
+
+            <div style="background:white;border-radius:14px;padding:14px;">
+                <strong>Peso</strong>
+                <p style="margin:8px 0 0;">{{ prontuario.peso or "-" }}</p>
+            </div>
+
+            <div style="background:white;border-radius:14px;padding:14px;">
+                <strong>Altura</strong>
+                <p style="margin:8px 0 0;">{{ prontuario.altura or "-" }}</p>
+            </div>
+
+            <div style="background:white;border-radius:14px;padding:14px;">
+                <strong>Temperatura</strong>
+                <p style="margin:8px 0 0;">{{ prontuario.temperatura or "-" }}</p>
+            </div>
         </div>
     </div>
 
     <div style="display:grid;gap:18px;">
 
-        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
-            <h3 style="margin-top:0;">Queixa Principal</h3>
-            <p>{{ prontuario.queixa_principal or "-" }}</p>
+        <div style="border:1px solid #e5e7eb;border-radius:18px;padding:20px;">
+            <h3 style="margin-top:0;color:#0f172a;">Queixa Principal</h3>
+            <p style="white-space:pre-line;line-height:1.6;color:#334155;">{{ prontuario.queixa_principal or "-" }}</p>
         </div>
 
-        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
-            <h3 style="margin-top:0;">Histórico da Doença Atual</h3>
-            <p>{{ prontuario.historico_doenca or "-" }}</p>
+        <div style="border:1px solid #e5e7eb;border-radius:18px;padding:20px;">
+            <h3 style="margin-top:0;color:#0f172a;">Histórico da Doença Atual</h3>
+            <p style="white-space:pre-line;line-height:1.6;color:#334155;">{{ prontuario.historico_doenca or "-" }}</p>
         </div>
 
-        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
-            <h3 style="margin-top:0;">Diagnóstico</h3>
-            <p>{{ prontuario.diagnostico or "-" }}</p>
+        <div style="border:1px solid #e5e7eb;border-radius:18px;padding:20px;background:#f8fafc;">
+            <h3 style="margin-top:0;color:#0f172a;">Diagnóstico / Hipótese Diagnóstica</h3>
+            <p style="white-space:pre-line;line-height:1.6;color:#334155;">{{ prontuario.diagnostico or "-" }}</p>
         </div>
 
-        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
-            <h3 style="margin-top:0;">Conduta / Orientações</h3>
-            <p>{{ prontuario.conduta or "-" }}</p>
+        <div style="border:1px solid #e5e7eb;border-radius:18px;padding:20px;">
+            <h3 style="margin-top:0;color:#0f172a;">Conduta / Orientações</h3>
+            <p style="white-space:pre-line;line-height:1.6;color:#334155;">{{ prontuario.conduta or "-" }}</p>
         </div>
 
-        <div style="border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
-            <h3 style="margin-top:0;">Observações</h3>
-            <p>{{ prontuario.observacoes or "-" }}</p>
+        <div style="border:1px solid #e5e7eb;border-radius:18px;padding:20px;">
+            <h3 style="margin-top:0;color:#0f172a;">Observações Internas</h3>
+            <p style="white-space:pre-line;line-height:1.6;color:#334155;">{{ prontuario.observacoes or "-" }}</p>
         </div>
 
     </div>
